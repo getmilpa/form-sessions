@@ -1,0 +1,78 @@
+{
+    "name": "milpa/form-sessions",
+    "description": "Opt-in PSR-15 multi-step forms with scoped server-side drafts, full revalidation and a single-use final submission.",
+    "keywords": [
+        "milpa",
+        "psr-15",
+        "forms",
+        "validation",
+        "sqlite"
+    ],
+    "type": "milpa-capability",
+    "license": "Apache-2.0",
+    "homepage": "https://github.com/getmilpa/form-sessions",
+    "authors": [
+        {
+            "name": "Rodrigo Vicente - TeamX Agency",
+            "homepage": "https://x.com/rodrigoteamx"
+        }
+    ],
+    "require": {
+        "php": ">=8.3",
+        "milpa/command": ">=0.32 <1.0",
+        "milpa/forms": ">=0.2.2 <1.0",
+        "milpa/web-security": ">=0.2.1 <1.0",
+        "psr/clock": "^1.0",
+        "psr/http-factory": "^1.0",
+        "psr/http-message": "^2.0",
+        "psr/http-server-handler": "^1.0"
+    },
+    "suggest": {
+        "ext-pdo_sqlite": "Use SqliteFormSessionStore for atomic claims across processes sharing a local file."
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.75",
+        "milpa/core": ">=0.15 <1.0",
+        "milpa/phpstan-rules": "^0.2.1",
+        "nyholm/psr7": "^1.8",
+        "phpstan/phpdoc-parser": "^2.3",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Milpa\\FormSessions\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Milpa\\FormSessions\\Tests\\": "tests/",
+            "Milpa\\Docs\\": "vendor/milpa/core/tools/gen-docs/"
+        }
+    },
+    "extra": {
+        "milpa": {
+            "capability": {
+                "id": "form-sessions",
+                "title": "Server-side multi-step forms with one-use confirmation",
+                "unlocks": [
+                    "Milpa\\FormSessions\\FormSessionHandler",
+                    "Milpa\\FormSessions\\FormFlow",
+                    "Milpa\\FormSessions\\FormStep",
+                    "Milpa\\FormSessions\\FormSessionStoreInterface",
+                    "Milpa\\FormSessions\\InMemoryFormSessionStore",
+                    "Milpa\\FormSessions\\SqliteFormSessionStore",
+                    "Milpa\\FormSessions\\FormDraft",
+                    "Milpa\\FormSessions\\FormSessionConflict"
+                ],
+                "provides": [
+                    "http.form-sessions"
+                ],
+                "briefing": "Composer autoloads milpa/form-sessions (omit from plugin requires). In Milpa\\FormSessions, define new FormFlow('join', [new FormStep('profile', $operation)]) with milpa/command Operation schemas. After PathMatcher selects the route, run OpaqueSessionMiddleware, SessionHardeningMiddleware and CsrfMiddleware from milpa/web-security. Use new FormSessionHandler($flow, new SqliteFormSessionStore($path, $clock), $responses, $onCommit) with a PSR-17 response factory. GET starts a draft bound to milpa.session_id. POST the rendered fields. An edit clears later steps, validation returns 422, stale submissions return 409. Confirm separately. The callback receives validated values by step and the draft ID. Use a shared SQLite file across workers and reconcile uncertain effects without retry.",
+                "contracts": {
+                    "http.form-sessions": "Milpa\\FormSessions\\FormSessionHandler"
+                }
+            }
+        }
+    }
+}

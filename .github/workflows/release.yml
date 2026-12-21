@@ -1,0 +1,38 @@
+name: Release
+
+# Start at 0.1.0. The package configuration sets the initial version independently
+# of later pre-1.0 increments. Let the first release create its own CHANGELOG.
+# The simple strategy keeps the Composer version implicit in the Git tag.
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4
+        id: release
+        with:
+          config-file: .github/release-please-config.json
+          manifest-file: .github/.release-please-manifest.json
+
+  release-guard:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: write
+      issues: write
+      actions: read
+      checks: read
+    uses: ./.github/workflows/release-guard.yml
+    with:
+      tag_name: ${{ needs.release-please.outputs.tag_name }}
